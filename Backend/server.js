@@ -1,0 +1,51 @@
+const express = require('express');
+const app = express();
+const cors = require("cors");
+const mongoose = require("mongoose"); // Add mongoose import
+const cookieParser = require('cookie-parser');require("dotenv").config();
+const PORT = process.env.PORT || 3000;
+const userRoutes = require("./routes/user")
+const authRoutes = require("./routes/auth")
+const doctorRoutes = require('./routes/doctor')
+const patientRoutes = require('./routes/patient')
+const reportRoutes = require('./routes/report')
+
+mongoose.connect(process.env.MONGODB_URI)
+  .then(() => console.log("MongoDB connected successfully"))
+  .catch(err => console.error("MongoDB connection error:", err));
+
+mongoose.connection.on("error", err => {
+  console.error("MongoDB connection error:", err);
+});
+
+mongoose.connection.on("disconnected", () => {
+  console.log("MongoDB disconnected");
+});
+
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",  // Frontend (Vite) default port
+      "http://localhost:5174",  // Alternative local port
+      // Add your production URLs here later, e.g.:
+      // "https://your-project-name.vercel.app"
+    ],
+    methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
+    optionsSuccessStatus: 204,
+    allowedHeaders: "Content-Type",
+    credentials: true, // Set to true if you need to allow credentials (e.g., cookies)
+  })
+);
+app.use(express.json()); 
+app.use(express.urlencoded({ extended: true })); 
+app.use(cookieParser())
+
+app.use('/users', userRoutes);
+app.use('/auth',authRoutes)
+app.use('/api/doctors',doctorRoutes);
+app.use('/api/patients',patientRoutes);
+app.use('/api', reportRoutes); // Mount at /api so /api/upload_report works
+// app.use('/api/doctor-patient', require('./routes/doctorPatient'));
+app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+
+
